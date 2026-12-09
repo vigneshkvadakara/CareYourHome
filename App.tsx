@@ -1,45 +1,59 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import React from 'react';
+import { StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { SplashOverlay } from './src/screens/onboarding/SplashOverlay';
+import { AppDataProvider } from './src/store/AppDataProvider';
+import { AuthProvider, useAuth } from './src/store/AuthProvider';
+import { ToastProvider } from './src/store/ToastProvider';
+import { colors, fonts } from './src/theme';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const navigationTheme: Theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.error,
+  },
+  fonts: {
+    regular: { fontFamily: fonts.regular, fontWeight: 'normal' },
+    medium: { fontFamily: fonts.medium, fontWeight: 'normal' },
+    bold: { fontFamily: fonts.bold, fontWeight: 'normal' },
+    heavy: { fontFamily: fonts.extrabold, fontWeight: 'normal' },
+  },
+};
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function AppShell() {
+  const { status } = useAuth();
+  const booting = status === 'booting';
+  return (
+    <>
+      <StatusBar barStyle={booting ? 'light-content' : 'dark-content'} />
+      {!booting && (
+        <NavigationContainer theme={navigationTheme}>
+          <RootNavigator />
+        </NavigationContainer>
+      )}
+      <SplashOverlay visible={booting} />
+    </>
+  );
+}
 
+export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <AuthProvider>
+        <AppDataProvider>
+          <ToastProvider>
+            <AppShell />
+          </ToastProvider>
+        </AppDataProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;

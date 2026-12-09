@@ -1,97 +1,93 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Care Your Home
 
-# Getting Started
+The customer app for **Care Your Home**: home cleaning, inspections, parents caring,
+electrical, pumping and travelling services, sold as monthly or yearly memberships.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Built with React Native 0.87 (New Architecture), TypeScript and React Navigation 7.
 
-## Step 1: Start Metro
-
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Run it
 
 ```sh
-# Using npm
-npm start
+npm install
+cd ios && bundle install && bundle exec pod install && cd ..
 
-# OR using Yarn
-yarn start
+npm start          # Metro
+npm run ios        # iOS simulator
+npm run android    # Android emulator
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Checks:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+npx tsc --noEmit
+npm run lint
+npm test
 ```
 
-### iOS
+## Demo mode (mock backend)
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+There is no server yet. Every request goes through `src/api/*`, which simulates latency
+and stores data on the device with AsyncStorage.
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+| What | How |
+| --- | --- |
+| OTP code | Always `1234` |
+| Member account | Sign in with `9876543210` to get an active **Care+** plan, bookings, two addresses and notifications |
+| New customer | Any other valid mobile number starts a fresh account with empty states and no membership |
+| Error states | Set `failureRate` in `src/api/client.ts` (`mockConfig`) to `0.3` or `1` |
+| Reset | Delete the app, or use **Settings → Delete account** |
+
+The demo member has already used this month's Home Inspection visit, and Travelling isn't
+in Care+. Booking either one shows the "upgrade or request anyway" path.
+
+## Before release
+
+- Replace the placeholder phone, WhatsApp and email in `src/config/contact.ts`.
+- Set real plan prices and allowances in `src/data/plans.ts`.
+- Swap the bodies of `src/api/*` for real HTTP calls; screens only use their signatures.
+- Reverse geocoding uses OpenStreetMap Nominatim (`src/services/location.ts`), which is
+  only suitable for light use. Move it to your backend or Google Geocoding before launch.
+- Add links to the privacy policy and terms.
+- Payment happens offline (the team calls). Add Razorpay or store billing when ready.
+
+## Project layout
+
+```
+src/
+  api/          mock backend (swap for real HTTP calls)
+  components/   design-system UI kit, illustrations, booking pickers
+  config/       contact details, app version
+  data/         services, membership plans, demo seed data
+  navigation/   root stack, tabs, nested booking flow, typed params
+  screens/      onboarding, auth, home, services, booking, plans, bookings,
+                notifications, profile, support
+  services/     device location
+  store/        auth, app data, booking draft, toast providers
+  theme/        colours, typography, spacing, shadows
+  utils/        formatting, validation, slots, membership coverage
+```
+
+## App icon
+
+The icon is the Care Your Home mark (white house with an amber heart) on brand green.
+Its shape lives in `src/assets/brand/logo.json`, which the in-app logo also uses. After
+changing it, regenerate every icon:
 
 ```sh
-bundle install
+npm run icons
 ```
 
-Then, and every time you update your native dependencies, run:
+This writes the iOS icon (one 1024px image plus iOS 18 dark and tinted variants; Xcode
+derives the other sizes) and the Android adaptive icon (vector foreground, brand
+background, Android 13 themed-icon layer, PNG fallbacks for older devices). It also
+writes a 512px Play Store icon to `android/app/src/main/ic_launcher-playstore.png`.
 
-```sh
-bundle exec pod install
-```
+## Design system
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Colours** (`src/theme/colors.ts`): brand green `#2E9E4F`, amber CTA `#FFB020`,
+  background `#F4FAF5` and text `#2B2B2B`. Amber buttons use dark text for contrast.
+  Small green text uses a deeper green (`#1E7B3A`) so it passes WCAG AA.
+- **Type**: Plus Jakarta Sans (bundled, OFL; the licence is in `src/assets/licenses`).
+- **Components**: `Button` (cta / primary / secondary / outline / ghost / danger), `Card`,
+  `TextField`, `Chip`, `SegmentedControl`, `RadioCard`, `StatusPill`, `Skeleton`,
+  `EmptyState` / `ErrorState`, service, booking, plan and membership cards.
